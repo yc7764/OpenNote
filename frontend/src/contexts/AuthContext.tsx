@@ -2,7 +2,7 @@
 import { createContext, useContext, useCallback, useEffect, useState, useRef, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchMe } from '@/services/auth';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, markHadSession, clearHadSession } from '@/lib/apiClient';
 import type { User } from '@/types/auth';
 
 export type { User };
@@ -41,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const promise = (async (): Promise<User | null> => {
       try {
         const me = await fetchMe();
+        markHadSession();
         setUser(me);
         return me;
       } catch {
@@ -80,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // 로그아웃 실패해도 클라이언트 상태는 초기화
     }
     setUser(null);
+    clearHadSession();
     // 레거시 localStorage 토큰 정리 (현재는 HttpOnly 쿠키 사용, 호환성 위해 유지)
     // + 노트 작성 초안(사용자별 키 포함)을 모두 제거해 다음 사용자에게 잔존하지 않게 한다.
     try {

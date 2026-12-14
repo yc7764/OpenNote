@@ -9,6 +9,10 @@ class FAQ(models.Model):
         ('usage', '사용방법'),
         ('account', '계정'),
         ('technical', '기술'),
+        ('notes', '노트'),
+        ('pricing', '요금'),
+        ('security', '보안'),
+        ('support', '고객지원'),
         ('other', '기타'),
     ]
 

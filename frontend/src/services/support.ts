@@ -3,7 +3,7 @@ import type { FAQ, ContactFormData, ContactResponse, ContactInquiry, ContactStat
 
 /**
  * FAQ 목록 조회
- * 인증 불필요
+ * 인증 필수 (로그인 사용자만)
  */
 export async function fetchFAQs(): Promise<FAQ[]> {
   return apiClient<FAQ[]>('/api/support/faq/');
