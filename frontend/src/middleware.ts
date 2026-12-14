@@ -13,7 +13,9 @@ import type { NextRequest } from 'next/server';
  * hydration 실패 확인) script-src는 'unsafe-inline'을 유지한다. React 이스케이프가 1차 방어.
  */
 
-// 인증이 필요한 라우트 접두사 (그 외는 공개: /, /(auth)/*, /auth/callback/*, /about, /contact, /faq 등)
+// 인증이 필요한 라우트 접두사 (그 외는 공개: /, /(auth)/*, /auth/callback/*, /about 등)
+// /faq, /contact도 로그인 전용이지만 여기서 막지 않는다. 미들웨어 리다이렉트는 안내 문구를
+// 남길 수 없어, 클라이언트(apiClient 401 처리)가 '로그인 필요'/'세션 만료' 문구와 함께 보낸다.
 const PROTECTED_PREFIXES = ['/dashboard', '/create-note', '/notes', '/profile', '/contact/history'];
 
 function isProtectedPath(pathname: string): boolean {

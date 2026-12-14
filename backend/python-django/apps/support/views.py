@@ -1,5 +1,5 @@
 from rest_framework import generics, status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .models import FAQ, ContactInquiry
@@ -15,10 +15,10 @@ class FAQListView(generics.ListAPIView):
     """
     FAQ 목록 조회 API
 
-    인증 불필요. 활성화된 FAQ만 반환.
+    인증 필수. FAQ는 비가입자에게 공개하지 않는다. 활성화된 FAQ만 반환.
     """
     serializer_class = FAQSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         return FAQ.objects.filter(is_active=True)

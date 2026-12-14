@@ -10,6 +10,7 @@ import { mergeAccounts, setPassword } from '@/services/auth';
 import useSWR from 'swr';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/lib/errors';
+import { clearHadSession } from '@/lib/apiClient';
 import type { User } from '@/types/auth';
 import { useQuota } from '@/hooks/useQuota';
 
@@ -333,6 +334,7 @@ export default function ProfilePage() {
       } catch {
         // Private browsing 모드에서 localStorage 접근 실패 무시
       }
+      clearHadSession();
       toast.success('계정이 성공적으로 삭제되었습니다.');
       window.location.href = '/';
     } catch (e: unknown) {

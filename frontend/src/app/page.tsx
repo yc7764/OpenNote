@@ -69,6 +69,14 @@ function HomePageContent() {
       return;
     }
 
+    // 로그인한 적 없는 방문자가 로그인 전용 페이지(/faq, /contact 등)에 들어온 경우
+    const loginRequired = sessionStorage.getItem('auth_login_required');
+    if (loginRequired === 'true') {
+      setApiError('로그인이 필요해요. 로그인 후 이용해주세요.');
+      sessionStorage.removeItem('auth_login_required');
+      return;
+    }
+
     // 레거시: URL 파라미터 지원 (향후 제거 예정)
     const expired = searchParams.get('expired');
     if (expired === 'true') {

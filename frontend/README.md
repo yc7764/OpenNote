@@ -171,7 +171,7 @@ src/
 | `/notes/[id]` | 노트 상세 | 필요 |
 | `/profile` | 프로필 관리 | 필요 |
 | `/about` | 서비스 소개 | 불필요 |
-| `/faq` | FAQ | 불필요 |
+| `/faq` | FAQ | 필요 |
 | `/contact` | 문의하기 | 필요 |
 | `/contact/history` | 문의 이력 | 필요 |
 | `/privacy` | 개인정보 처리방침 | 불필요 |

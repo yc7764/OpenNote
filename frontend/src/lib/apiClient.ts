@@ -53,6 +53,41 @@ export class ApiError extends Error {
   }
 }
 
+// 이 브라우저에서 로그인한 적이 있는지 표시하는 마커.
+// 인증 쿠키는 HttpOnly라 JS에서 볼 수 없고, 만료된 쿠키는 브라우저가 지워 서버도
+// '만료'와 '로그인한 적 없음'을 구분하지 못한다. 그래서 로그인 확인 시 마커를 남겨
+// 401 리다이렉트 때 안내 문구('세션 만료' vs '로그인 필요')를 가른다. 민감 정보는 담지 않는다.
+const HAD_SESSION_KEY = 'auth_had_session';
+
+/** 로그인 상태가 확인됐을 때 호출 */
+export function markHadSession(): void {
+  try {
+    localStorage.setItem(HAD_SESSION_KEY, '1');
+  } catch {
+    // Private browsing 등 localStorage 접근 실패 무시
+  }
+}
+
+/** 로그아웃·계정 삭제 등 사용자가 스스로 세션을 끝냈을 때 호출 */
+export function clearHadSession(): void {
+  try {
+    localStorage.removeItem(HAD_SESSION_KEY);
+  } catch {
+    // 무시
+  }
+}
+
+/** 마커를 읽고 지운다(만료 안내는 한 번만). */
+function consumeHadSession(): boolean {
+  try {
+    const had = localStorage.getItem(HAD_SESSION_KEY) === '1';
+    localStorage.removeItem(HAD_SESSION_KEY);
+    return had;
+  } catch {
+    return false;
+  }
+}
+
 // 토큰 갱신 단일 비행(single-flight) 게이트.
 // 이전엔 isRefreshing(boolean)과 refreshPromise를 각각 다른 시점에 set/reset해
 // 동시 401 사이에 중복 refresh가 생길 창이 있었다. refreshPromise 참조 하나로만 게이트하고
@@ -136,7 +171,20 @@ export async function apiClient<T>(
         );
         if (!isAuthPage) {
           // 보안: URL 파라미터 대신 sessionStorage 사용 (정보 노출 방지)
-          sessionStorage.setItem('auth_session_expired', 'true');
+          // 이 브라우저에서 로그인한 적이 있으면 '세션 만료', 없으면 '로그인 필요'로 안내한다.
+          // 한 페이지에서 여러 요청이 401을 받으면 이 분기가 요청 수만큼 실행된다.
+          // 마커는 첫 실행에서 지워지므로, 이미 안내가 정해졌으면 덮어쓰지 않는다
+          // (두 번째 실행이 '세션 만료'를 '로그인 필요'로 바꾸는 것을 방지).
+          const alreadyFlagged =
+            sessionStorage.getItem('auth_session_expired') === 'true' ||
+            sessionStorage.getItem('auth_login_required') === 'true';
+          if (!alreadyFlagged) {
+            const hadSession = consumeHadSession();
+            sessionStorage.setItem(
+              hadSession ? 'auth_session_expired' : 'auth_login_required',
+              'true'
+            );
+          }
           window.location.href = '/';
         }
       }
