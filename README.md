@@ -52,7 +52,7 @@ AI 음성 노트 웹 애플리케이션 — 음성 파일을 업로드하면 STT
 
 ```
 OpenNote-V2/
-├── frontend/                        # Next.js 14 (App Router) — UI
+├── frontend/                        # Next.js 16 (App Router) — UI
 ├── backend/
 │   ├── python-django/               # Django REST API 서버
 │   │   ├── apps/
@@ -148,7 +148,7 @@ npm run start:dev
 
 | 영역 | 기술 |
 |------|------|
-| Frontend | Next.js 14, React 18, TypeScript, Tailwind CSS, SWR, Socket.IO Client |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS, SWR, Socket.IO Client |
 | Backend API | Django 5.1, DRF, dj-rest-auth, allauth, SimpleJWT |
 | 실시간 편집 | NestJS, TypeORM, Socket.IO, Redis Pub/Sub |
 | Task Queue | Celery, RabbitMQ (브로커), Redis (결과 백엔드) |

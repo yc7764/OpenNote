@@ -1,6 +1,6 @@
 # OpenNote V2 Frontend
 
-Next.js 14 (App Router) + React 18 + TypeScript 기반 프론트엔드 애플리케이션.
+Next.js 16 (App Router) + React 19 + TypeScript 기반 프론트엔드 애플리케이션.
 
 ## 빠른 시작
 
@@ -16,14 +16,14 @@ npm run build # 프로덕션 빌드
 NEXT_PUBLIC_API_URL=http://localhost:8000           # Django API
 NEXT_PUBLIC_FRONTEND_URL=http://localhost:3000       # 프론트엔드
 NEXT_PUBLIC_STT_EDIT_MODULE_URL=http://localhost:21123  # sttEdit WebSocket
-API_ORIGIN=http://localhost:8000                     # Server-only (middleware CSP)
+API_ORIGIN=http://localhost:8000                     # Server-only (proxy CSP)
 ```
 
 ## 기술 스택
 
 | 영역 | 기술 |
 |------|------|
-| Framework | Next.js 14 (App Router), React 18, TypeScript |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
 | 스타일 | Tailwind CSS 3, CSS Modules |
 | 상태/데이터 | SWR, Context API |
 | 실시간 | Socket.IO Client |
@@ -158,7 +158,7 @@ src/
 │   ├── auth.ts                      # 인증 타입
 │   └── note.ts                      # 노트/세그먼트/요약 타입
 │
-└── middleware.ts                     # Next.js 미들웨어 (CSP 등)
+└── proxy.ts                          # Next.js 프록시 (구 미들웨어, CSP 등)
 ```
 
 ## 라우팅 맵
