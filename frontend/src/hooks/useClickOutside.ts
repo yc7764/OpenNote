@@ -8,7 +8,7 @@ import { useEffect, RefObject } from 'react';
  * @param enabled 활성화 여부 (기본: true)
  */
 export function useClickOutside<T extends HTMLElement>(
-  ref: RefObject<T>,
+  ref: RefObject<T | null>,
   handler: () => void,
   enabled: boolean = true
 ) {
