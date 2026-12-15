@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 /**
- * Security Middleware
+ * Security Proxy (Next.js 16에서 middleware → proxy로 이름이 바뀜. 런타임은 nodejs)
  *
  * - 보호 라우트에 대한 서버측 1차 인증 가드(쿠키 존재 여부)
  * - connect-src를 클라이언트가 실제 호출하는 오리진과 일치, 하드코딩 도메인 제거
@@ -14,7 +14,7 @@ import type { NextRequest } from 'next/server';
  */
 
 // 인증이 필요한 라우트 접두사 (그 외는 공개: /, /(auth)/*, /auth/callback/*, /about 등)
-// /faq, /contact도 로그인 전용이지만 여기서 막지 않는다. 미들웨어 리다이렉트는 안내 문구를
+// /faq, /contact도 로그인 전용이지만 여기서 막지 않는다. 프록시 리다이렉트는 안내 문구를
 // 남길 수 없어, 클라이언트(apiClient 401 처리)가 '로그인 필요'/'세션 만료' 문구와 함께 보낸다.
 const PROTECTED_PREFIXES = ['/dashboard', '/create-note', '/notes', '/profile', '/contact/history'];
 
@@ -22,7 +22,7 @@ function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isProd = process.env.NODE_ENV === 'production';
 
@@ -65,7 +65,7 @@ export function middleware(request: NextRequest) {
   // 소켓(sttEdit) origin을 ws(s)로 변환해 connect-src에 명시한다.
   // 운영은 게이트웨이 same-origin 프록시라 'self'로도 커버되지만(STT_EDIT_ORIGIN 불필요),
   // sttEdit이 별도 오리진/포트인 배포(예: dev의 localhost:21123)에서도 동작하도록 명시한다.
-  // ⚠️ 미들웨어는 서버에서 실행되고 NEXT_PUBLIC_*는 빌드 시 placeholder로 구워지므로
+  // ⚠️ 프록시는 서버에서 실행되고 NEXT_PUBLIC_*는 빌드 시 placeholder로 구워지므로
   //   여기선 런타임 서버 전용 env(STT_EDIT_ORIGIN)를 읽는다(API_ORIGIN과 동일 패턴).
   // blanket `wss:`(전 호스트 허용)는 제거한다.
   const sttWsOrigins = Array.from(
@@ -134,7 +134,7 @@ export function middleware(request: NextRequest) {
   return response;
 }
 
-// Apply middleware to all routes except static assets
+// Apply proxy to all routes except static assets
 export const config = {
   matcher: [
     /*
