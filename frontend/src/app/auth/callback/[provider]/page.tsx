@@ -11,7 +11,18 @@ import { useAuth } from '@/hooks/useAuth';
  * 에러 메시지에서 민감한 정보를 제거하고 사용자 친화적 메시지 반환
  * 보안: 기술적 세부사항이 사용자에게 노출되지 않도록 필터링
  */
-function getSafeErrorMessage(error: any): string {
+// 백엔드·프로바이더 에러 응답에서 읽는 필드 (모두 선택)
+type OAuthErrorLike = {
+  code?: string;
+  error?: string;
+  detail?: string;
+  non_field_errors?: string[];
+  message?: string;
+};
+
+function getSafeErrorMessage(rawError: unknown): string {
+  const error = (rawError ?? {}) as OAuthErrorLike;
+
   // 알려진 에러 코드 매핑
   const errorMap: Record<string, string> = {
     'invalid_grant': '인증이 만료되었습니다. 다시 로그인해주세요.',

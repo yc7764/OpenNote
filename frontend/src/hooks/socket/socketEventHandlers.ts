@@ -282,7 +282,7 @@ export function createWorkStatusHandler(
           }
 
           // 3. speakers 병합 (tempSpeakers → note.speakers)
-          let newSpeakers = { ...prevNote.speakers };
+          const newSpeakers = { ...prevNote.speakers };
           if (prev.tempSpeakers && Object.keys(prev.tempSpeakers).length > 0) {
             Object.entries(prev.tempSpeakers).forEach(([speakerId, name]) => {
               newSpeakers[speakerId] = { name };

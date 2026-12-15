@@ -5,6 +5,9 @@ import { toast } from 'sonner';
 
 type Props = {
   audioUrl: string | null;
+  // Plyr 인스턴스 타입이 useAudioPlayer(destroy만)와 useNoteAudio(currentTime·play)에서 따로
+  // 선언돼 있고, Plyr 자체 타입은 play()가 void일 수 있어 그대로 쓰면 호출부 수정이 필요하다.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 위 사유로 타입 통합은 별도 작업
   onPlayerReady?: (player: any, audioElement: HTMLAudioElement) => void;
 };
 
@@ -62,7 +65,7 @@ export default function AudioPlayer({ audioUrl, onPlayerReady }: Props) {
       {audioUrl ? (
         <audio
           id="player"
-          ref={audioRef as any}
+          ref={audioRef}
           crossOrigin="use-credentials"
           preload="metadata"
         />

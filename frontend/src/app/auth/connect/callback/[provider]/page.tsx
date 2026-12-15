@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import { connectSocialAccount } from '@/services/auth';
+import type { SocialProvider } from '@/types/auth';
 import { getOAuthErrorMessage, validateOAuthState } from '@/lib/oauth';
 import { OAuthLoadingState, OAuthErrorState } from '@/components/auth/OAuthCallbackLayout';
 
@@ -67,7 +68,7 @@ export default function SocialConnectCallbackPage() {
       try {
         // 백엔드 API로 code 전송하여 소셜 계정 연결
         // state를 함께 보내 백엔드가 connect_state 쿠키와 대조하게 한다
-        const response = await connectSocialAccount(provider as any, code, state ?? '');
+        const response = await connectSocialAccount(provider as SocialProvider, code, state ?? '');
 
         // 병합이 필요한 경우 (이미 다른 사용자에게 연결된 소셜 계정)
         if (response.merge_required) {
