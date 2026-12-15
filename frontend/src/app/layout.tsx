@@ -30,6 +30,7 @@ export default function RootLayout({
         {/* In development, this file may not exist (uses process.env instead) */}
         {/* Synchronous (no defer): must execute before Next.js bundle scripts */}
         {/* Ensures window.__ENV is set before config.ts module-level constants are evaluated */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts -- 위 이유로 의도된 동기 로드 */}
         <script src="/__ENV.js" />
       </head>
       <body

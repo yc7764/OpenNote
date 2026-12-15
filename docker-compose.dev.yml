@@ -139,7 +139,7 @@ services:
       NEXT_PUBLIC_API_URL: http://localhost:8000
       NEXT_PUBLIC_FRONTEND_URL: http://localhost:3000
       NEXT_PUBLIC_STT_EDIT_MODULE_URL: http://localhost:21123
-      # Server-only (non-NEXT_PUBLIC_) var for middleware CSP — readable at runtime
+      # Server-only (non-NEXT_PUBLIC_) var for proxy CSP — readable at runtime
       API_ORIGIN: http://localhost:8000
       # 미들웨어 CSP connect-src용 — sttEdit이 별도 오리진일 때 소켓(ws)을 허용
       STT_EDIT_ORIGIN: http://localhost:21123

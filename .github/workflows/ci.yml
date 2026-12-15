@@ -98,6 +98,9 @@ jobs:
       - run: npm ci
       - name: 타입 검사
         run: npx tsc --noEmit
+      # Next.js 16부터 next build가 lint를 돌리지 않으므로 따로 실행한다 (오류만 실패, 경고는 통과)
+      - name: 린트
+        run: npm run lint
       - name: 빌드
         run: npx next build
 

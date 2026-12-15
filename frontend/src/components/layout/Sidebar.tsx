@@ -32,11 +32,14 @@ interface SidebarProps {
 }
 
 // SVG Icon components with color support
-const createIcon = (pathData: React.ReactNode) => (colorClass?: string) => (
-  <svg className={cn("w-5 h-5 flex-shrink-0", colorClass)} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    {pathData}
-  </svg>
-);
+const createIcon = (pathData: React.ReactNode) =>
+  function Icon(colorClass?: string) {
+    return (
+      <svg className={cn("w-5 h-5 flex-shrink-0", colorClass)} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        {pathData}
+      </svg>
+    );
+  };
 
 const iconPaths = {
   notes: (

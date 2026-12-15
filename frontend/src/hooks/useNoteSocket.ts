@@ -304,7 +304,7 @@ export function useNoteSocket({
 
   // --- Rate Limiting (rateLimiter.ts에서 가져온 팩토리 함수 사용) ---
   const requestTimestampsRef = useRef<number[]>([]);
-  const checkRateLimitRef = useRef<() => boolean>();
+  const checkRateLimitRef = useRef<() => boolean>(undefined);
   if (!checkRateLimitRef.current) {
     checkRateLimitRef.current = createRateLimiter(requestTimestampsRef);
   }

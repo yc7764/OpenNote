@@ -1,3 +1,11 @@
+/* @import는 다른 규칙보다 앞에 있어야 한다(CSS 명세). Turbopack은 뒤에 있으면 빌드를 거부한다.
+   webpack 빌드에서도 가져온 CSS는 이 파일 내용보다 먼저 출력됐으므로 적용 순서는 그대로다. */
+/* Plyr CSS - 인라인으로 포함 */
+@import 'plyr/dist/plyr.css';
+
+/* Tippy.js CSS - 인라인으로 포함 */
+@import 'tippy.js/dist/tippy.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -33,12 +41,6 @@ html, body {
   }
 
 }
-
-/* Plyr CSS - 인라인으로 포함 */
-@import 'plyr/dist/plyr.css';
-
-/* Tippy.js CSS - 인라인으로 포함 */
-@import 'tippy.js/dist/tippy.css';
 
 @layer components {
   .segment-text:hover {
