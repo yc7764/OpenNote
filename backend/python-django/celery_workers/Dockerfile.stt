@@ -3,7 +3,7 @@
 #
 # CUDA 버전에 따라 자동 분기:
 #   - CUDA 12.8+  → Blackwell 모드 (RTX 50 시리즈, sm_120, Python 3.12)
-#   - CUDA ≤12.4  → Legacy 모드 (RTX 40/30/20 시리즈, Python 3.10)
+#   - CUDA ≤12.4  → Legacy 모드 (RTX 40/30/20 시리즈, Python 3.11)
 #
 # 빌드 인자:
 #   DEVICE_TYPE: cpu 또는 gpu (기본값: gpu)
@@ -85,12 +85,12 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.1 /uv /uvx /usr/local/bin/
 # 사용자가 접근할 수 없어 venv 인터프리터 로드가 실패한다(No module named 'encodings').
 ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python
 
-# Python 버전: Blackwell(12.8+) → 3.12, Legacy/CPU → 3.10
+# Python 버전: Blackwell(12.8+) → 3.12, Legacy/CPU → 3.11
 ARG CUDA_VERSION
 ARG DEVICE_TYPE
 RUN if [ "$DEVICE_TYPE" = "cpu" ]; then \
-        echo "CPU mode: Installing Python 3.10" && \
-        uv python install 3.10 && uv venv --python 3.10; \
+        echo "CPU mode: Installing Python 3.11" && \
+        uv python install 3.11 && uv venv --python 3.11; \
     else \
         CUDA_MAJOR=$(echo ${CUDA_VERSION} | cut -d. -f1) && \
         CUDA_MINOR=$(echo ${CUDA_VERSION} | cut -d. -f2) && \
@@ -98,8 +98,8 @@ RUN if [ "$DEVICE_TYPE" = "cpu" ]; then \
             echo "Blackwell mode (CUDA ${CUDA_VERSION}): Installing Python 3.12" && \
             uv python install 3.12 && uv venv --python 3.12; \
         else \
-            echo "Legacy mode (CUDA ${CUDA_VERSION}): Installing Python 3.10" && \
-            uv python install 3.10 && uv venv --python 3.10; \
+            echo "Legacy mode (CUDA ${CUDA_VERSION}): Installing Python 3.11" && \
+            uv python install 3.11 && uv venv --python 3.11; \
         fi; \
     fi
 ENV PATH="/app/.venv/bin:${PATH}"

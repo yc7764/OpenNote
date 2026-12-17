@@ -3,9 +3,9 @@ name = "opennote-backend"
 version = "1.0.0"
 description = "OpenNote Django Backend Server"
 license = "MIT"
-# summary 워커 이미지가 Python 3.10으로 빌드되므로 3.10을 하한으로 둔다.
-# 컨테이너 Python 버전 통일(백엔드 3.11 / summary 3.10 / STT 3.12)은 별건.
-requires-python = ">=3.10"
+# 모든 이미지가 Python 3.11 이상으로 빌드된다(백엔드·summary·beat·STT Legacy/CPU 3.11, STT Blackwell 3.12).
+# Pillow 13·filelock 4.3 등 보안 패치 버전이 3.11 이상만 지원하므로 3.11을 하한으로 둔다.
+requires-python = ">=3.11"
 dependencies = [
     # ==========================================================================
     # 공통 — 백엔드·STT 워커·summary 워커 중 둘 이상이 쓰는 패키지
