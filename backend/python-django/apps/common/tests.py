@@ -310,7 +310,7 @@ class BrokerConnectionTlsTest(SimpleTestCase):
     워커가 브로커(RabbitMQ)를 직접 조회할 때는 Celery 앱의 connection_for_*()를
     거쳐야 CELERY_BROKER_USE_SSL(사설 CA)이 전달된다. raw kombu.Connection(broker_url)은
     그 옵션을 읽지 않아 amqps에서 CERTIFICATE_VERIFY_FAILED로 실패했다 — heartbeat 큐 깊이가
-    항상 0으로 기록되고 process_dlq가 매번 실패했다. (2026-10-15 실제 발생)
+    항상 0으로 기록됐다. (2026-10-15 실제 발생)
 
     summary_worker는 import 시 LLM 키를 요구하고 gpu/heartbeat는 torch가 필요해
     여기서는 import 대신 소스 파일을 읽어 검사한다.
@@ -333,7 +333,6 @@ class BrokerConnectionTlsTest(SimpleTestCase):
     def test_큐_깊이는_공용_헬퍼를_쓴다(self):
         for relative in ('gpu/heartbeat.py', 'summary_worker.py'):
             self.assertIn('get_queue_depth(', self._source(relative), relative)
-        self.assertIn('connection_for_write()', self._source('common/recovery.py'))
 
     def test_get_queue_depth는_앱_연결과_passive_선언을_쓴다(self):
         from unittest.mock import MagicMock

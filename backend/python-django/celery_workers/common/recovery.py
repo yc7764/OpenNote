@@ -3,7 +3,6 @@
 Task Recovery and Monitoring (GPU 의존성 없음)
 
 - 정체된 Task 복구
-- DLQ 처리
 - 워커 상태 모니터링
 - 고아 Task 감지
 
@@ -15,7 +14,6 @@ from django.utils import timezone
 from django.db import transaction
 from django.core.mail import send_mail
 from datetime import timedelta
-from amqp.exceptions import NotFound as ChannelError
 
 from apps.notes.models import ProcessingTask, WorkerHeartbeat, Note
 from .utils import calculate_stt_time_limit
@@ -277,115 +275,6 @@ def expire_old_pending_tasks():
 
     except Exception as e:
         logger.error(f"Task expiration failed: {e}", exc_info=True)
-
-
-def process_dlq():
-    """DLQ 처리 (매 10분)"""
-    try:
-        app = _get_celery_app()
-
-        # RabbitMQ DLQ에서 메시지 가져오기.
-        # ack/nack를 하므로 write 연결. 앱 경유라 broker_use_ssl(사설 CA)이 적용된다 —
-        # raw kombu.Connection은 이를 읽지 않아 amqps에서 인증서 검증에 실패했다.
-        import json
-
-        with app.connection_for_write() as conn:
-            channel = conn.channel()
-
-            # DLQ에서 메시지 가져오기 (최대 10개)
-            for _ in range(10):
-                message = channel.basic_get(queue='dlq_queue')
-
-                if not message:
-                    break
-
-                # x-death 헤더 확인
-                try:
-                    headers = message.properties.get('headers', {})
-                    x_death = headers.get('x-death', [])
-
-                    # DLQ 진입 이유 확인
-                    death_reason = None
-                    if x_death and len(x_death) > 0:
-                        death_reason = x_death[0].get('reason')
-                        death_count = x_death[0].get('count', 1)
-                        original_queue = x_death[0].get('queue', 'unknown')
-
-                        logger.info(
-                            f"DLQ message: reason={death_reason}, "
-                            f"count={death_count}, queue={original_queue}"
-                        )
-
-                    # TTL 만료된 메시지는 재시도하지 않음
-                    if death_reason == 'expired':
-                        logger.warning("Message expired (TTL), not retrying")
-                        channel.basic_ack(message.delivery_tag)
-                        continue
-
-                    # 메시지 파싱
-                    body = json.loads(message.body)
-                    args = body.get('args')
-
-                    if not args or not isinstance(args, list) or len(args) == 0:
-                        logger.error(f"Invalid message format: {body}")
-                        channel.basic_ack(message.delivery_tag)
-                        continue
-
-                    note_id = args[0]
-
-                    if note_id:
-                        # ProcessingTask 확인
-                        task = ProcessingTask.objects.filter(
-                            note_id=note_id,
-                            status__in=['PENDING', 'PROCESSING', 'FAILED']
-                        ).first()
-
-                        if task and task.attempt_count < 3:
-                            # 재시도 가능 - 재큐잉 (공통 함수 사용)
-                            logger.info(f"Requeuing DLQ message for note {note_id}")
-                            resubmit_task(task)
-
-                        else:
-                            # 재시도 불가 - 영구 실패
-                            logger.error(f"DLQ message permanently failed for note {note_id}")
-
-                            with transaction.atomic():
-                                if task:
-                                    task.status = 'FAILED'
-                                    task.error_message = 'DLQ 최대 재시도 초과 또는 만료'
-                                    task.completed_at = timezone.now()
-                                    task.save()
-
-                                # Note 상태 업데이트
-                                note = Note.objects.filter(id=note_id).first()
-                                if note:
-                                    note.processing_status = 'failed'
-                                    note.error_details = {
-                                        'reason': 'dlq_permanent_failure',
-                                        'message': '메시지 처리에 반복적으로 실패했습니다.'
-                                    }
-                                    note.preview = '처리 실패'
-                                    note.save()
-
-                    # DLQ에서 메시지 삭제 (ack)
-                    channel.basic_ack(message.delivery_tag)
-                    logger.info(f"DLQ message acknowledged for note {note_id}")
-
-                except json.JSONDecodeError as e:
-                    logger.error(f"DLQ message format error: {e}", exc_info=True)
-                    # 잘못된 형식의 메시지는 거부 (재큐잉 안 함)
-                    channel.basic_nack(message.delivery_tag, requeue=False)
-
-                except Exception as e:
-                    logger.error(f"DLQ processing error: {e}", exc_info=True)
-                    # 처리 실패 시 메시지 재큐잉 (다음 주기에 재시도)
-                    channel.basic_nack(message.delivery_tag, requeue=True)
-
-    except ChannelError:
-        # dlq_queue가 RabbitMQ에 아직 생성되지 않은 경우 (DLX 메시지가 없으면 정상)
-        logger.debug("DLQ queue 'dlq_queue' does not exist yet, skipping")
-    except Exception as e:
-        logger.error(f"DLQ processing failed: {e}", exc_info=True)
 
 
 def _process_single_orphaned_task(task_id: int, app, now) -> bool:

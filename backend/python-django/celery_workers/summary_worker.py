@@ -182,7 +182,6 @@ try:
         monitor_worker_status,
         recover_stuck_tasks,
         expire_old_pending_tasks,
-        process_dlq,
         detect_orphaned_tasks,
         cleanup_completed_tasks,
         cleanup_old_trashed_notes
@@ -199,10 +198,6 @@ try:
     @app.task(name='celery_workers.recovery.expire_old_pending_tasks', ignore_result=True)
     def expire_task():
         return expire_old_pending_tasks()
-
-    @app.task(name='celery_workers.recovery.process_dlq', ignore_result=True)
-    def dlq_task():
-        return process_dlq()
 
     @app.task(name='celery_workers.recovery.detect_orphaned_tasks', ignore_result=True)
     def orphaned_task():
