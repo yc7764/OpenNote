@@ -61,11 +61,6 @@ CELERY_TASK_QUEUES = (
         Exchange('summary'),
         routing_key='summary.#'
     ),
-    Queue(
-        'dlq_queue',  # Dead Letter Queue
-        Exchange('dlq'),
-        routing_key='dlq.#'
-    ),
 )
 
 # ==================== Task Routes ====================
@@ -91,9 +86,6 @@ CELERY_TASK_ROUTES = {
         'queue': 'summary_queue',
     },
     'celery_workers.recovery.check_queue_health': {
-        'queue': 'summary_queue',
-    },
-    'celery_workers.recovery.process_dlq': {
         'queue': 'summary_queue',
     },
     'celery_workers.recovery.detect_orphaned_tasks': {
@@ -149,10 +141,6 @@ CELERY_BEAT_SCHEDULE = {
     'expire-old-pending-tasks': {
         'task': 'celery_workers.recovery.expire_old_pending_tasks',
         'schedule': crontab(hour='*/6'),  # 매 6시간
-    },
-    'process-dlq': {
-        'task': 'celery_workers.recovery.process_dlq',
-        'schedule': 600.0,  # 매 10분
     },
     'detect-orphaned-tasks': {
         'task': 'celery_workers.recovery.detect_orphaned_tasks',

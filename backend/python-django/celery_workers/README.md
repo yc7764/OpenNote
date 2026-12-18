@@ -13,7 +13,7 @@ OpenNote v2의 GPU/CPU 워커 분리 아키텍처입니다.
                       ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                    Redis Broker                             │
-│              stt_queue │ summary_queue │ dlq_queue          │
+│                  stt_queue │ summary_queue                  │
 └──────────┬──────────────────────────────┬───────────────────┘
            │                              │
            ▼                              ▼
@@ -256,13 +256,9 @@ python manage.py shell
 >>> recover_stuck_tasks()
 ```
 
-### DLQ 처리
+### 실패한 Task 수동 재시도
 
 ```bash
-# Dead Letter Queue 확인
-celery -A config.celery_app call celery_workers.recovery.process_dlq
-
-# 수동 재시도
 python manage.py shell
 >>> from apps.notes.models import ProcessingTask
 >>> failed_tasks = ProcessingTask.objects.filter(status='FAILED')
