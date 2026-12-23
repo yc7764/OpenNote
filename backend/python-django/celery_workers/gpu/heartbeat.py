@@ -33,8 +33,9 @@ def send_worker_heartbeat():
         app = _get_celery_app()
         worker_type = os.environ.get('WORKER_TYPE', 'stt_worker')
 
-        # worker_id에 PID 포함 (같은 서버에서 여러 워커 실행 시 충돌 방지)
-        worker_id = f"{socket.gethostname()}_{worker_type}_{os.getpid()}"
+        # worker_id는 컨테이너(hostname)·종류별로 하나. 풀 자식 프로세스의 PID를 넣으면
+        # 자식이 교체될 때마다 새 행이 생기고 옛 행이 OFFLINE으로 잘못 찍힌다.
+        worker_id = f"{socket.gethostname()}_{worker_type}"
 
         # GPU 사용률
         gpu_util = get_gpu_utilization()

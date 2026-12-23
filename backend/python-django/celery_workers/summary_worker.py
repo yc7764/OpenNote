@@ -112,7 +112,8 @@ try:
         """Summary Worker 전용 하트비트 (GPU 메트릭 없음)"""
         try:
             worker_type = 'summary_worker'
-            worker_id = f"{socket.gethostname()}_{worker_type}_{os.getpid()}"
+            # PID를 넣지 않는다 (풀 자식 교체 때마다 새 행이 생겨 거짓 OFFLINE 경고가 남)
+            worker_id = f"{socket.gethostname()}_{worker_type}"
 
             # 메모리 사용률
             memory = psutil.virtual_memory()
